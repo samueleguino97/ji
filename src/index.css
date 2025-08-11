@@ -1,0 +1,209 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600;700&display=swap");
+@import "../styles/globals.css";
+
+:root {
+  --gold-50: #fdf7e3;
+  --gold-100: #faefc7;
+  --gold-200: #f5df8f;
+  --gold-300: #f0cf57;
+  --gold-400: #d4af37;
+  --gold-500: #d4af37;
+  --gold-600: #aa8c2c;
+  --gold-700: #806921;
+  --gold-800: #554616;
+  --gold-900: #2b230b;
+}
+
+@layer base {
+  :root {
+    @apply font-sans;
+  }
+
+  body {
+    scroll-behavior: smooth;
+    @apply min-w-[320px] min-h-screen m-0 bg-background text-foreground;
+    font-family:
+      "Montserrat",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gold-400);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-600);
+}
+
+/* Animation classes */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Custom utility classes */
+.text-gold-50 {
+  color: var(--gold-50);
+}
+.text-gold-100 {
+  color: var(--gold-100);
+}
+.text-gold-200 {
+  color: var(--gold-200);
+}
+.text-gold-300 {
+  color: var(--gold-300);
+}
+.text-gold-400 {
+  color: var(--gold-400);
+}
+.text-gold-500 {
+  color: var(--gold-500);
+}
+.text-gold-600 {
+  color: var(--gold-600);
+}
+.text-gold-700 {
+  color: var(--gold-700);
+}
+.text-gold-800 {
+  color: var(--gold-800);
+}
+.text-gold-900 {
+  color: var(--gold-900);
+}
+
+.bg-gold-50 {
+  background-color: var(--gold-50);
+}
+.bg-gold-100 {
+  background-color: var(--gold-100);
+}
+.bg-gold-200 {
+  background-color: var(--gold-200);
+}
+.bg-gold-300 {
+  background-color: var(--gold-300);
+}
+.bg-gold-400 {
+  background-color: var(--gold-400);
+}
+.bg-gold-500 {
+  background-color: var(--gold-500);
+}
+.bg-gold-600 {
+  background-color: var(--gold-600);
+}
+.bg-gold-700 {
+  background-color: var(--gold-700);
+}
+.bg-gold-800 {
+  background-color: var(--gold-800);
+}
+.bg-gold-900 {
+  background-color: var(--gold-900);
+}
+
+.border-gold-500 {
+  border-color: var(--gold-500);
+}
+.hover\:bg-gold-600:hover {
+  background-color: var(--gold-600);
+}
+.hover\:bg-gold-700:hover {
+  background-color: var(--gold-700);
+}
+.hover\:text-gold-600:hover {
+  color: var(--gold-600);
+}
+.hover\:text-gold-700:hover {
+  color: var(--gold-700);
+}
+.focus\:ring-gold-500:focus {
+  --tw-ring-color: var(--gold-500);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .text-6xl {
+    font-size: 3rem;
+  }
+
+  .text-8xl {
+    font-size: 4rem;
+  }
+
+  .text-5xl {
+    font-size: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+  }
+}
