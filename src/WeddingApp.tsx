@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import WeddingInvitation from './pages/WeddingInvitation';
 import FullAdminPanel from './pages/FullAdminPanel';
+import GiftGallery from './pages/GiftGallery';
 
 const WeddingApp: React.FC = () => {
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
@@ -35,13 +36,20 @@ const WeddingApp: React.FC = () => {
     };
   }, []);
 
+  const navigate = (path: string) => {
+    window.history.pushState({}, '', path);
+    setCurrentPath(path);
+  };
+
   // Simple client-side routing
   const renderPage = () => {
     switch (currentPath) {
       case '/admin':
         return <FullAdminPanel />;
+      case '/regalos':
+        return <GiftGallery onBack={() => navigate('/')} />;
       default:
-        return <WeddingInvitation />;
+        return <WeddingInvitation onNavigateToGifts={() => navigate('/regalos')} />;
     }
   };
 

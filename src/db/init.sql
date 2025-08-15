@@ -29,9 +29,27 @@ CREATE TABLE IF NOT EXISTS admin_auth (
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Create gifts table
+CREATE TABLE IF NOT EXISTS gifts (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT,
+    image TEXT,
+    price TEXT,
+    priority TEXT DEFAULT 'medium' CHECK (priority IN ('high', 'medium', 'low')),
+    category TEXT DEFAULT 'hogar',
+    purchased BOOLEAN DEFAULT 0,
+    purchaser TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Create indexes
 CREATE INDEX IF NOT EXISTS idx_guests_confirmed ON guests(confirmed);
 CREATE INDEX IF NOT EXISTS idx_guests_attending ON guests(attending);
+CREATE INDEX IF NOT EXISTS idx_gifts_category ON gifts(category);
+CREATE INDEX IF NOT EXISTS idx_gifts_purchased ON gifts(purchased);
+CREATE INDEX IF NOT EXISTS idx_gifts_priority ON gifts(priority);
 
 -- Insert default wedding config if not exists
 INSERT OR IGNORE INTO wedding_config (id, config) VALUES (1, json('{

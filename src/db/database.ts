@@ -190,6 +190,132 @@ export const configDb = {
   }
 };
 
+// Helper to convert SQLite gift values
+const convertGift = (gift: any) => {
+  if (!gift) return null;
+  return {
+    ...gift,
+    purchased: !!gift.purchased,
+  };
+};
+
+// Gift operations
+export const giftDb = {
+  // Get all gifts
+  getAll: () => {
+    const gifts = db.prepare("SELECT * FROM gifts ORDER BY priority DESC, name").all();
+    return gifts.map(convertGift);
+  },
+
+  // Get gifts by category
+  getByCategory: (category: string) => {
+    const gifts = db.prepare("SELECT * FROM gifts WHERE category = ? ORDER BY priority DESC, name").all(category);
+    return gifts.map(convertGift);
+  },
+
+  // Get single gift
+  getById: (id: string) => {
+    const gift = db.prepare("SELECT * FROM gifts WHERE id = ?").get(id);
+    return convertGift(gift);
+  },
+
+  // Create new gift
+  create: (gift: any) => {
+    const id = `gift_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    const stmt = db.prepare(`
+      INSERT INTO gifts (id, name, description, image, price, priority, category, purchased, purchaser)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    
+    stmt.run(
+      id,
+      gift.name,
+      gift.description || null,
+      gift.image || null,
+      gift.price || null,
+      gift.priority || 'medium',
+      gift.category || 'hogar',
+      false,
+      null
+    );
+    
+    return convertGift(db.prepare("SELECT * FROM gifts WHERE id = ?").get(id));
+  },
+
+  // Update gift
+  update: (id: string, updates: any) => {
+    const gift = giftDb.getById(id);
+    if (!gift) return null;
+
+    const fields = [];
+    const values = [];
+    
+    if (updates.name !== undefined) {
+      fields.push("name = ?");
+      values.push(updates.name);
+    }
+    if (updates.description !== undefined) {
+      fields.push("description = ?");
+      values.push(updates.description);
+    }
+    if (updates.image !== undefined) {
+      fields.push("image = ?");
+      values.push(updates.image);
+    }
+    if (updates.price !== undefined) {
+      fields.push("price = ?");
+      values.push(updates.price);
+    }
+    if (updates.priority !== undefined) {
+      fields.push("priority = ?");
+      values.push(updates.priority);
+    }
+    if (updates.category !== undefined) {
+      fields.push("category = ?");
+      values.push(updates.category);
+    }
+    if (updates.purchased !== undefined) {
+      fields.push("purchased = ?");
+      values.push(updates.purchased ? 1 : 0);
+    }
+    if (updates.purchaser !== undefined) {
+      fields.push("purchaser = ?");
+      values.push(updates.purchaser);
+    }
+    
+    if (fields.length > 0) {
+      fields.push("updated_at = CURRENT_TIMESTAMP");
+      values.push(id);
+      
+      const stmt = db.prepare(`
+        UPDATE gifts 
+        SET ${fields.join(", ")}
+        WHERE id = ?
+      `);
+      stmt.run(...values);
+    }
+    
+    return convertGift(db.prepare("SELECT * FROM gifts WHERE id = ?").get(id));
+  },
+
+  // Delete gift
+  delete: (id: string) => {
+    const gift = convertGift(db.prepare("SELECT * FROM gifts WHERE id = ?").get(id));
+    if (!gift) return null;
+    
+    db.prepare("DELETE FROM gifts WHERE id = ?").run(id);
+    return gift;
+  },
+
+  // Purchase/reserve a gift
+  purchase: (id: string, purchaser: string) => {
+    return giftDb.update(id, {
+      purchased: true,
+      purchaser: purchaser
+    });
+  }
+};
+
 // Auth operations (simple password check)
 export const authDb = {
   checkPassword: (password: string) => {

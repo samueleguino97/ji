@@ -34,15 +34,17 @@ import {
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import SimpleRSVP from "../SimpleRSVP";
+import CountdownTimerDetailed from "../CountdownTimerDetailed";
 
 interface SageModernThemeProps {
   weddingConfig: any;
   inviteeId?: string;
   onRSVP?: () => void;
+  onNavigateToGifts?: () => void;
 }
 
 const SageModernTheme: React.FC<SageModernThemeProps> = React.memo(
-  ({ weddingConfig, inviteeId }) => {
+  ({ weddingConfig, inviteeId, onNavigateToGifts }) => {
     const [currentSlide, setCurrentSlide] = useState(0);
     const [currentSlide2, setCurrentSlide2] = useState(0);
     const [touchStart, setTouchStart] = useState(0);
@@ -53,7 +55,7 @@ const SageModernTheme: React.FC<SageModernThemeProps> = React.memo(
     // Parallax transforms
     const heroY = useTransform(scrollY, [0, 500], [0, 150]);
     const heroOpacity = useTransform(scrollY, [0, 400], [1, 0.3]);
-    const heroScale = useTransform(scrollY, [0, 500], [1, 1.1]);
+    const heroScale = useTransform(scrollY, [0, 500], [1, 1]);
 
     // Memoize date calculations
     const memoizedDates = useMemo(() => {
@@ -68,19 +70,10 @@ const SageModernTheme: React.FC<SageModernThemeProps> = React.memo(
       };
     }, [weddingConfig.event.date]);
 
-    // Memoize countdown calculation
-    const countdown = useMemo(() => {
-      const days = Math.floor(
-        (new Date(weddingConfig.event.date).getTime() - new Date().getTime()) /
-          (1000 * 60 * 60 * 24),
-      );
-      const weeks = Math.floor(days / 7);
-      const remainingDays = days % 7;
-      return { weeks, remainingDays };
-    }, [weddingConfig.event.date]);
 
     // Memoize particles array
     const particles = useMemo(() => [...Array(8)], []); // Reduced from 15 to 8
+
 
     // Auto-rotate carousel - optimized with single useEffect
     useEffect(() => {
@@ -138,34 +131,8 @@ const SageModernTheme: React.FC<SageModernThemeProps> = React.memo(
         style={{ fontFamily: "system-ui, -apple-system, sans-serif" }}
       >
         {/* Animated Background Gradient */}
-        <div className="fixed inset-0 opacity-30 pointer-events-none">
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-50 via-sage-50 to-amber-50 animate-gradient-shift" />
-        </div>
 
         {/* Floating Particles */}
-        <div className="fixed inset-0 pointer-events-none">
-          {particles.map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute w-1 h-1 bg-sage-400 rounded-full opacity-40"
-              animate={{
-                y: [-20, -window.innerHeight - 20],
-                x: [0, Math.sin(i) * 50],
-                opacity: [0, 0.4, 0],
-              }}
-              transition={{
-                duration: 20 + i * 3,
-                repeat: Infinity,
-                delay: i * 1,
-                ease: "linear",
-              }}
-              style={{
-                left: `${Math.random() * 100}%`,
-                bottom: -20,
-              }}
-            />
-          ))}
-        </div>
 
         {/* Hero Section with Parallax */}
         <motion.section
@@ -180,7 +147,8 @@ const SageModernTheme: React.FC<SageModernThemeProps> = React.memo(
             <img
               src={weddingConfig.couple.couplePhoto}
               alt="Couple"
-              className="w-full h-full object-cover"
+              style={{ objectPosition: "44% 0%" }}
+              className="w-full h-full object-cover "
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/20 to-black/60" />
           </motion.div>
@@ -607,29 +575,7 @@ const SageModernTheme: React.FC<SageModernThemeProps> = React.memo(
                 transition={{ duration: 0.8, delay: 0.6 }}
                 className="mt-12 md:mt-16"
               >
-                <div className="inline-block bg-gradient-to-r from-sage-100 to-emerald-50 rounded-2xl p-6 md:p-8 shadow-xl">
-                  <p className="text-sage-700 text-xs md:text-sm uppercase tracking-widest mb-4">
-                    Faltan
-                  </p>
-                  <div className="flex space-x-6 md:space-x-8">
-                    <>
-                      <div className="text-center">
-                        <p className="text-2xl md:text-3xl font-bold text-sage-600">
-                          {countdown.weeks}
-                        </p>
-                        <p className="text-xs uppercase text-sage-500">
-                          Semanas
-                        </p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-2xl md:text-3xl font-bold text-sage-600">
-                          {countdown.remainingDays}
-                        </p>
-                        <p className="text-xs uppercase text-sage-500">Días</p>
-                      </div>
-                    </>
-                  </div>
-                </div>
+                <CountdownTimerDetailed targetDate={weddingConfig.event.date} />
               </motion.div>
             </motion.div>
           </div>
@@ -935,31 +881,33 @@ const SageModernTheme: React.FC<SageModernThemeProps> = React.memo(
                       eventLower.includes("llegada") ||
                       eventLower.includes("invitados")
                     ) {
-                      return <Users className="w-6 h-6 text-white" />;
+                      return <Users className="w-8 h-8 text-sage-600" />;
                     } else if (eventLower.includes("ceremonia")) {
-                      return <Church className="w-6 h-6 text-white" />;
+                      return <Church className="w-8 h-8 text-sage-600" />;
                     } else if (
                       eventLower.includes("cóctel") ||
                       eventLower.includes("cocktail")
                     ) {
-                      return <Sparkles className="w-6 h-6 text-white" />;
+                      return <Sparkles className="w-8 h-8 text-sage-600" />;
                     } else if (
                       eventLower.includes("recepción") ||
                       eventLower.includes("cena")
                     ) {
-                      return <Utensils className="w-6 h-6 text-white" />;
+                      return <Utensils className="w-8 h-8 text-sage-600" />;
                     } else if (
                       eventLower.includes("baile") ||
                       eventLower.includes("música")
                     ) {
-                      return <Music className="w-6 h-6 text-white" />;
+                      return <Music className="w-8 h-8 text-sage-600" />;
                     } else if (
-                      eventLower.includes("despedida") ||
-                      eventLower.includes("final")
+                      eventLower.includes("final") ||
+                      eventLower.includes("fiesta")
                     ) {
-                      return <PartyPopper className="w-6 h-6 text-white" />;
+                      return <PartyPopper className="w-9 h-8 text-sage-600" />;
+                    } else if (eventLower.includes("foto")) {
+                      return <Camera className="w-9 h-8 text-sage-600" />;
                     }
-                    return <Heart className="w-6 h-6 text-white" />;
+                    return <Heart className="w-8 h-8 text-sage-600" />;
                   };
 
                   const isEven = index % 2 === 0;
@@ -984,7 +932,7 @@ const SageModernTheme: React.FC<SageModernThemeProps> = React.memo(
                           <div
                             className={`flex items-center ${isEven ? "md:flex-row-reverse" : ""} mb-4`}
                           >
-                            <div className="bg-gradient-to-r from-sage-500 to-sage-600 rounded-full p-3 mr-4 md:mr-0">
+                            <div className="bg-gradient-to-r from-sage-500 to-sage-600 rounded-full p-1 mr-4 md:mr-0">
                               {getIcon()}
                             </div>
                             <div
@@ -1172,29 +1120,27 @@ const SageModernTheme: React.FC<SageModernThemeProps> = React.memo(
                 <p className="text-gray-600 mb-6 md:mb-8">
                   pero si deseas hacernos un regalo,
                   <br />
-                  aquí tienes nuestras opciones
+                  aquí encontrarás todo lo que soñamos para nuestro nuevo hogar
                 </p>
 
-                <div className="space-y-3 md:space-y-4">
-                  {weddingConfig.details.registry.map((registry, index) => (
-                    <motion.a
-                      key={index}
-                      href={registry.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="block px-6 md:px-8 py-3 md:py-4 rounded-full text-white font-medium uppercase tracking-wider text-sm shadow-lg"
-                      style={{
-                        background:
-                          "linear-gradient(135deg, #8B9B7E 0%, #A4B396 100%)",
-                      }}
-                    >
-                      <Gift className="inline-block w-4 h-4 mr-2" />
-                      {registry.name}
-                    </motion.a>
-                  ))}
-                </div>
+                <motion.button
+                  onClick={onNavigateToGifts}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="inline-flex items-center space-x-3 px-8 md:px-10 py-4 md:py-5 rounded-full text-white font-medium uppercase tracking-wider text-sm shadow-xl hover:shadow-2xl transition-all"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #8B9B7E 0%, #A4B396 100%)",
+                  }}
+                >
+                  <Gift className="w-5 h-5" />
+                  <span>Ver Galería de Regalos</span>
+                  <Sparkles className="w-4 h-4" />
+                </motion.button>
+
+                <p className="text-xs text-gray-500 mt-4 italic">
+                  Haz clic para explorar nuestra lista de deseos
+                </p>
               </motion.div>
             </motion.div>
           </div>

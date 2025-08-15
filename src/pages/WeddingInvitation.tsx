@@ -27,7 +27,11 @@ import RusticTheme from "../components/themes/RusticTheme";
 import LuxeTheme from "../components/themes/LuxeTheme";
 import SageModernTheme from "../components/themes/SageModernTheme";
 
-const WeddingInvitation: React.FC = () => {
+interface WeddingInvitationProps {
+  onNavigateToGifts?: () => void;
+}
+
+const WeddingInvitation: React.FC<WeddingInvitationProps> = ({ onNavigateToGifts }) => {
   const [showDetails, setShowDetails] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [scrollY, setScrollY] = useState(0);
@@ -98,6 +102,7 @@ const WeddingInvitation: React.FC = () => {
         const element = document.getElementById("rsvp");
         if (element) element.scrollIntoView({ behavior: "smooth" });
       }}
+      onNavigateToGifts={onNavigateToGifts}
     />
   );
 

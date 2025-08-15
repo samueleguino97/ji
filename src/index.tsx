@@ -1,6 +1,6 @@
 import { serve } from "bun";
 import index from "./index.html";
-import { guestDb, configDb, authDb } from "./db/database";
+import { guestDb, configDb, authDb, giftDb } from "./db/database";
 import { 
   uploadToR2, 
   deleteFromR2, 
@@ -269,6 +269,105 @@ const server = serve({
           console.error("Error deleting file:", error);
           return Response.json(
             { success: false, message: "Failed to delete file" },
+            { status: 500 }
+          );
+        }
+      },
+    },
+
+    // Gift Management APIs
+    "/api/gifts": {
+      async GET(req) {
+        try {
+          const url = new URL(req.url);
+          const category = url.searchParams.get("category");
+          
+          const gifts = category ? giftDb.getByCategory(category) : giftDb.getAll();
+          return Response.json(gifts);
+        } catch (error) {
+          console.error("Error fetching gifts:", error);
+          return new Response("Internal Server Error", { status: 500 });
+        }
+      },
+      async POST(req) {
+        try {
+          const giftData = await req.json();
+          const gift = giftDb.create(giftData);
+          return Response.json(gift);
+        } catch (error) {
+          console.error("Error creating gift:", error);
+          return new Response("Internal Server Error", { status: 500 });
+        }
+      },
+    },
+
+    "/api/gifts/:id": {
+      async GET(req) {
+        try {
+          const gift = giftDb.getById(req.params.id);
+          if (!gift) return new Response("Gift not found", { status: 404 });
+          return Response.json(gift);
+        } catch (error) {
+          console.error("Error fetching gift:", error);
+          return new Response("Internal Server Error", { status: 500 });
+        }
+      },
+      async PUT(req) {
+        try {
+          const updates = await req.json();
+          const gift = giftDb.update(req.params.id, updates);
+          if (!gift) return new Response("Gift not found", { status: 404 });
+          return Response.json(gift);
+        } catch (error) {
+          console.error("Error updating gift:", error);
+          return new Response("Internal Server Error", { status: 500 });
+        }
+      },
+      async DELETE(req) {
+        try {
+          const gift = giftDb.delete(req.params.id);
+          if (!gift) return new Response("Gift not found", { status: 404 });
+          return Response.json(gift);
+        } catch (error) {
+          console.error("Error deleting gift:", error);
+          return new Response("Internal Server Error", { status: 500 });
+        }
+      },
+    },
+
+    "/api/gifts/:id/purchase": {
+      async POST(req) {
+        try {
+          const { purchaser } = await req.json();
+          
+          if (!purchaser?.trim()) {
+            return Response.json(
+              { success: false, message: "Purchaser name is required" },
+              { status: 400 }
+            );
+          }
+
+          const gift = giftDb.getById(req.params.id);
+          if (!gift) {
+            return Response.json(
+              { success: false, message: "Gift not found" },
+              { status: 404 }
+            );
+          }
+
+          if (gift.purchased) {
+            return Response.json(
+              { success: false, message: "Gift already purchased" },
+              { status: 400 }
+            );
+          }
+
+          const updatedGift = giftDb.purchase(req.params.id, purchaser.trim());
+          return Response.json({ success: true, gift: updatedGift });
+        } catch (error) {
+          console.error("Error purchasing gift:", error);
+          return Response.json(
+            { success: false, message: "Internal Server Error" },
             { status: 500 }
           );
         }
