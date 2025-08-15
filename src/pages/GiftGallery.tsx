@@ -338,7 +338,9 @@ const GiftGallery: React.FC<GiftGalleryProps> = ({ onBack }) => {
                       <img
                         src={gift.image}
                         alt={gift.name}
-                        className="w-full h-full object-cover"
+                        className={`w-full h-full object-cover transition-all duration-300 ${
+                          gift.purchased ? "blur-xs" : ""
+                        }`}
                       />
                       
                       {/* Priority Badge */}
@@ -352,11 +354,11 @@ const GiftGallery: React.FC<GiftGalleryProps> = ({ onBack }) => {
                         </div>
                       )}
 
-                      {/* Purchased Overlay */}
+                      {/* Reserved Badge */}
                       {gift.purchased && (
-                        <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-                          <div className="bg-white rounded-full p-3">
-                            <ShoppingBag className="w-6 h-6 text-sage-500" />
+                        <div className="absolute top-3 left-3">
+                          <div className="bg-green-500/90 backdrop-blur-sm rounded-full p-2 shadow-lg">
+                            <ShoppingBag className="w-4 h-4 text-white" />
                           </div>
                         </div>
                       )}
