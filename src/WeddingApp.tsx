@@ -39,6 +39,7 @@ const WeddingApp: React.FC = () => {
   const navigate = (path: string) => {
     window.history.pushState({}, '', path);
     setCurrentPath(path);
+    window.scrollTo(0, 0);
   };
 
   // Simple client-side routing
